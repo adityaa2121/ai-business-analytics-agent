@@ -9,14 +9,14 @@ Gross margin = (net revenue − cost of goods) / net revenue, where cost of good
 Company target: **gross margin of at least 50%**. Furniture runs structurally lower (~45%) and is accepted.
 
 ## Average order value (AOV)
-AOV = net revenue / number of completed orders. Target for 2026: $250.
+AOV = net revenue / number of completed orders. Target for 2026: $700.
 
 ## Return rate
 Return rate = returned orders / (completed + returned orders). Healthy threshold: **below 5%**. Any category above
 8% in a month triggers a quality review with the supplier.
 
 ## Marketing efficiency
-- Cost per lead (CPL) = spend / leads. Target CPL: under $45 blended; Search under $40.
+- Cost per lead (CPL) = spend / leads. Target CPL: under $8 blended; Search under $12; Social under $20.
 - Click-through rate (CTR) = clicks / impressions.
 - A channel whose CPL is more than 50% above its trailing 3-month average should be paused for review.
 
