@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     llm_provider: str = "gemini"
     llm_model: str = "gemini-3.8-flash"
     llm_temperature: float = 0.0
+    llm_timeout_s: float = 30.0
+    llm_max_retries: int = 1
     google_api_key: str | None = None
     openai_api_key: str | None = None
     anthropic_api_key: str | None = None

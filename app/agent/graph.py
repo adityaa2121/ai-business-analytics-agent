@@ -172,6 +172,10 @@ def _llm():
     return get_chat_model()
 
 
+def _err(e: Exception) -> str:
+    return f"{type(e).__name__}: {str(e).splitlines()[0][:300]}" if str(e) else type(e).__name__
+
+
 # --------------------------------------------------------------------------- nodes
 def route(state: AgentState) -> dict:
     t0 = time.perf_counter()
@@ -186,11 +190,15 @@ def route(state: AgentState) -> dict:
                     "steps": _step("route", t0, intent=out.intent, rewritten=out.standalone_question)}
         except Exception as e:  # noqa: BLE001
             log.warning("router LLM failed: %s", e)
+            llm_error = _err(e)
+    else:
+        llm_error = None
     standalone = offline.merge_follow_up(q, state.get("history", []))
     intent = offline.classify_intent(standalone)
+    extra = {"llm_error": llm_error} if llm_error else {}
     return {"intent": intent, "standalone_question": standalone,
             "mode": "offline" if llm is None else "llm-fallback",
-            "steps": _step("route", t0, intent=intent, engine="rules", rewritten=standalone)}
+            "steps": _step("route", t0, intent=intent, engine="rules", rewritten=standalone, **extra)}
 
 
 def retrieve(state: AgentState) -> dict:
@@ -209,7 +217,8 @@ def generate_sql(state: AgentState) -> dict:
     t0 = time.perf_counter()
     attempts = state.get("attempts", 0) + 1
     q = state["standalone_question"]
-    llm = _llm() if state.get("mode") != "llm-fallback" else None
+    llm = _llm() if state.get("mode") == "llm" else None
+    sql_llm_error = None
     if llm is not None:
         try:
             msgs = [SystemMessage(prompts.SQL_SYSTEM.format(schema=schema_as_text(),
@@ -223,12 +232,14 @@ def generate_sql(state: AgentState) -> dict:
                     "steps": _step("generate_sql", t0, attempt=attempts, engine="llm")}
         except Exception as e:  # noqa: BLE001
             log.warning("SQL LLM failed: %s", e)
+            sql_llm_error = _err(e)
     sql, pq = offline.question_to_sql(q, data_range()[1])
     rationale = f"Computed {offline.METRICS[pq.metric][2]}" + (f" by {', '.join(pq.dims)}" if pq.dims else "") + (
         f" for {'; '.join(pq.filter_desc)}" if pq.filter_desc else "")
     # offline SQL is deterministic: don't retry it more than once
     return {"sql": sql, "sql_rationale": rationale, "attempts": max(attempts, get_settings().max_sql_attempts),
-            "sql_error": None, "steps": _step("generate_sql", t0, attempt=attempts, engine="rules")}
+            "sql_error": None, "steps": _step("generate_sql", t0, attempt=attempts, engine="rules",
+                                              **({"llm_error": sql_llm_error} if sql_llm_error else {}))}
 
 
 def validate(state: AgentState) -> dict:
@@ -283,7 +294,7 @@ def respond(state: AgentState) -> dict:
     llm = _llm()
     intent = state.get("intent", "data")
     docs = _relevant_docs(state.get("docs", []))
-    if llm is not None and state.get("mode") != "offline":
+    if llm is not None and state.get("mode") == "llm":
         try:
             if intent in ("knowledge", "smalltalk") or not state.get("rows") and state.get("sql_error"):
                 user = prompts.KNOWLEDGE_USER.format(question=state["standalone_question"],
@@ -307,6 +318,8 @@ def respond(state: AgentState) -> dict:
                     "steps": _step("respond", t0, engine="llm")}
         except Exception as e:  # noqa: BLE001
             log.warning("answer LLM failed: %s", e)
+            return {**offline_answer(state, docs), "steps": _step("respond", t0, engine="templates",
+                                                                   llm_error=_err(e))}
     return {**offline_answer(state, docs), "steps": _step("respond", t0, engine="templates")}
 
 

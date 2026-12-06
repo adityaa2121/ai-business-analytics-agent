@@ -28,18 +28,19 @@ def get_chat_model():
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
-            model=s.llm_model, temperature=s.llm_temperature, google_api_key=s.google_api_key, max_retries=2,
-            timeout=60,
+            model=s.llm_model, temperature=s.llm_temperature, google_api_key=s.google_api_key,
+            max_retries=s.llm_max_retries, timeout=s.llm_timeout_s,
         )
     if provider == "openai":
         from langchain_openai import ChatOpenAI
 
-        return ChatOpenAI(model=s.llm_model, temperature=s.llm_temperature, api_key=s.openai_api_key, timeout=60)
+        return ChatOpenAI(model=s.llm_model, temperature=s.llm_temperature, api_key=s.openai_api_key,
+                          timeout=s.llm_timeout_s, max_retries=s.llm_max_retries)
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
         return ChatAnthropic(model=s.llm_model, temperature=s.llm_temperature, api_key=s.anthropic_api_key,
-                             timeout=60)
+                             timeout=s.llm_timeout_s, max_retries=s.llm_max_retries)
     raise ValueError(f"Unknown LLM_PROVIDER {provider}")
 
 
