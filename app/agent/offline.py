@@ -260,3 +260,14 @@ def classify_intent(question: str) -> str:
     if why or (knowledge and data):
         return "hybrid"
     return "data"
+
+
+FOLLOW_UP = re.compile(r"^\s*(what about|how about|and|only|just|same (for|but)|now (for|show)|what if)\b", re.I)
+
+
+def merge_follow_up(question: str, history: list[dict]) -> str:
+    """Resolve short follow-ups ("what about the West?") against the previous question, without an LLM."""
+    if not history or not FOLLOW_UP.search(question):
+        return question
+    prev = history[-1].get("standalone_question") or history[-1].get("question", "")
+    return f"{prev} ({FOLLOW_UP.sub('', question).strip(' ?.')})"

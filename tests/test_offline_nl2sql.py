@@ -49,3 +49,12 @@ def test_generated_sql_passes_guard(q):
 ])
 def test_intent(q, intent):
     assert classify_intent(q) == intent
+
+
+def test_follow_up_merge():
+    from app.agent.offline import merge_follow_up
+
+    hist = [{"standalone_question": "Show monthly revenue for 2026"}]
+    merged = merge_follow_up("What about the West region?", hist)
+    pq = parse(merged, END)
+    assert "month" in pq.dims and any("West" in f for f in pq.filters)

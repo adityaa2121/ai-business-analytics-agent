@@ -186,9 +186,11 @@ def route(state: AgentState) -> dict:
                     "steps": _step("route", t0, intent=out.intent, rewritten=out.standalone_question)}
         except Exception as e:  # noqa: BLE001
             log.warning("router LLM failed: %s", e)
-    intent = offline.classify_intent(q)
-    return {"intent": intent, "standalone_question": q, "mode": "offline" if llm is None else "llm-fallback",
-            "steps": _step("route", t0, intent=intent, engine="rules")}
+    standalone = offline.merge_follow_up(q, state.get("history", []))
+    intent = offline.classify_intent(standalone)
+    return {"intent": intent, "standalone_question": standalone,
+            "mode": "offline" if llm is None else "llm-fallback",
+            "steps": _step("route", t0, intent=intent, engine="rules", rewritten=standalone)}
 
 
 def retrieve(state: AgentState) -> dict:
