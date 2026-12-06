@@ -1,0 +1,43 @@
+# Render Blueprint: web service (Docker) + PostgreSQL (pgvector) + Key Value (Redis).
+# Deploy: Render dashboard -> New -> Blueprint -> select this repo. You'll be asked for GOOGLE_API_KEY and API_KEY.
+databases:
+  - name: insightpilot-db
+    plan: free
+    databaseName: insightpilot
+    user: insightpilot
+
+services:
+  - type: web
+    name: insightpilot
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: insightpilot-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: insightpilot-cache
+          property: connectionString
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.8-flash
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: ENVIRONMENT
+        value: production
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: API_KEY
+        sync: false
+
+  - type: keyvalue
+    name: insightpilot-cache
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
