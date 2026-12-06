@@ -31,11 +31,12 @@ METRICS = {
     "aov": ("sales", f"ROUND(SUM({REV}) FILTER (WHERE o.status = 'completed') / "
             "NULLIF(COUNT(DISTINCT o.order_id) FILTER (WHERE o.status = 'completed'), 0), 2)",
             "avg_order_value", [r"average order value", r"\baov\b", r"basket size", r"order value"]),
-    "margin": ("sales", f"ROUND((SUM({REV}) - SUM(oi.quantity * p.unit_cost)) FILTER (WHERE o.status = 'completed')"
-               f" * 100 / NULLIF(SUM({REV}) FILTER (WHERE o.status = 'completed'), 0), 2)",
+    "margin": ("sales", f"ROUND((SUM({REV}) FILTER (WHERE o.status = 'completed') - SUM(oi.quantity * p.unit_cost) "
+               f"FILTER (WHERE o.status = 'completed')) * 100 / NULLIF(SUM({REV}) FILTER (WHERE o.status = "
+               "'completed'), 0), 2)",
                "gross_margin_pct", [r"margin"]),
-    "profit": ("sales", f"ROUND((SUM({REV}) - SUM(oi.quantity * p.unit_cost)) FILTER (WHERE o.status = 'completed'),"
-               " 2)", "gross_profit", [r"profit"]),
+    "profit": ("sales", f"ROUND(SUM({REV} - oi.quantity * p.unit_cost) FILTER (WHERE o.status = 'completed'), 2)",
+               "gross_profit", [r"profit"]),
     "units": ("sales", "SUM(oi.quantity) FILTER (WHERE o.status = 'completed')", "units_sold",
               [r"units", r"quantity", r"volume"]),
     "orders": ("sales", "COUNT(DISTINCT o.order_id) FILTER (WHERE o.status = 'completed')", "orders",
