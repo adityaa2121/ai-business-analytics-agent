@@ -5,7 +5,9 @@ Ask business questions in plain English and get data-backed answers, charts, tre
 agent built with **LangGraph**: it turns questions into safe SQL, runs the analysis, retrieves relevant company
 knowledge (RAG over **pgvector**), and explains what the numbers mean and what to do next.
 
-> Live demo: _add the deployed URL here_ · API docs: `<url>/docs` · Postman: [`postman/`](postman/)
+> **Live demo:** https://insightpilot-ne2c.onrender.com · **API docs:** https://insightpilot-ne2c.onrender.com/docs · Postman: [`postman/`](postman/) (set `baseUrl` to the live URL)
+>
+> Hosted on Render's free plan: the first request after idle time can take ~1 minute while the service wakes up.
 
 ![Dashboard](docs/dashboard.png)
 
