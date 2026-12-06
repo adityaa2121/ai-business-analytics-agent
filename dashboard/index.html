@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InsightPilot · AI Business Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 0l8 8-8 8-8-8z%22 fill=%22%23257de0%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="viz-root">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>InsightPilot</h1>
+        <p class="sub">AI decision support for <strong>BrightCart</strong> · data through <span id="period">…</span></p>
+      </div>
+    </div>
+    <div class="status">
+      <span class="pill" id="engine-pill">engine: …</span>
+      <span class="pill" id="cache-pill">cache: …</span>
+      <a class="pill link" href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+      <button class="ghost" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="kpi-title">
+      <h2 id="kpi-title" class="section-title">Latest month KPIs</h2>
+      <div class="kpis" id="kpis"><div class="skeleton">Loading KPIs…</div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card ask" aria-labelledby="ask-title">
+        <div class="card-head">
+          <h2 id="ask-title">Ask a business question</h2>
+          <button class="ghost small" id="new-session" type="button">New conversation</button>
+        </div>
+        <form id="ask-form" autocomplete="off">
+          <input id="question" name="question" type="text" maxlength="1000"
+                 placeholder="e.g. Why did revenue drop in the West region in August 2026?" required />
+          <button type="submit" id="ask-btn">Ask</button>
+        </form>
+        <div class="chips" id="examples"></div>
+        <div id="conversation" aria-live="polite"></div>
+      </section>
+
+      <aside class="side">
+        <section class="card" aria-labelledby="alerts-title">
+          <div class="card-head">
+            <h2 id="alerts-title">Alerts &amp; anomalies</h2>
+            <select id="alert-filter" aria-label="Filter alerts by severity">
+              <option value="">All severities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <ul class="alerts" id="alerts"><li class="skeleton">Scanning…</li></ul>
+        </section>
+
+        <section class="card" aria-labelledby="actions-title">
+          <h2 id="actions-title">Recommended actions</h2>
+          <ol class="actions" id="actions"><li class="skeleton">Loading…</li></ol>
+        </section>
+      </aside>
+    </div>
+
+    <div class="grid two">
+      <section class="card" aria-labelledby="rev-title">
+        <div class="card-head">
+          <h2 id="rev-title">Monthly revenue</h2>
+          <select id="rev-metric" aria-label="Metric">
+            <option value="revenue">Net revenue</option>
+            <option value="orders">Completed orders</option>
+            <option value="aov">Average order value</option>
+            <option value="gross_margin_pct">Gross margin %</option>
+            <option value="return_rate_pct">Return rate %</option>
+            <option value="csat">CSAT</option>
+          </select>
+        </div>
+        <div class="chart-box"><canvas id="rev-chart" role="img" aria-label="Monthly KPI line chart"></canvas></div>
+      </section>
+      <section class="card" aria-labelledby="growth-title">
+        <h2 id="growth-title">Growth: last 6 months vs prior 6</h2>
+        <div class="chart-box"><canvas id="growth-chart" role="img" aria-label="Growth by segment bar chart"></canvas></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="kb-title">
+      <div class="card-head">
+        <h2 id="kb-title">Knowledge base (RAG)</h2>
+        <form id="upload-form" class="inline">
+          <label class="file">
+            <input type="file" id="doc-file" accept=".md,.txt" />
+            <span>Upload .md / .txt</span>
+          </label>
+          <input type="password" id="api-key" placeholder="API key (if set)" aria-label="API key" />
+        </form>
+      </div>
+      <table class="table" id="docs-table">
+        <thead><tr><th>Document</th><th>Title</th><th class="num">Chunks</th></tr></thead>
+        <tbody><tr><td colspan="3" class="skeleton">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>Built with FastAPI · LangGraph · PostgreSQL + pgvector · Redis · Gemini</footer>
+
+  <template id="turn-tpl">
+    <article class="turn">
+      <p class="q"></p>
+      <div class="meta"></div>
+      <div class="answer"></div>
+      <div class="chart-box turn-chart" hidden><canvas role="img"></canvas></div>
+      <div class="insights" hidden><h3>Key insights</h3><ul></ul></div>
+      <div class="recs" hidden><h3>Recommendations</h3><div class="rec-list"></div></div>
+      <details class="sql" hidden><summary>SQL &amp; data</summary><pre></pre><div class="table-wrap"></div></details>
+      <details class="trace"><summary>Agent trace</summary><ol></ol></details>
+      <p class="sources" hidden></p>
+      <div class="chips followups"></div>
+    </article>
+  </template>
+</body>
+</html>

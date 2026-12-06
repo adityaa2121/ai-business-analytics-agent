@@ -392,10 +392,10 @@ def offline_answer(state: AgentState, docs: list[dict]) -> dict:
                          "priority": a["severity"]})
     for d in docs[:2]:
         if "incident" in d["source"] and state.get("alerts"):
-            insights.append(f"Context from {d['source']}: " + d["content"].split("\n", 1)[-1][:280].strip() + "…")
+            insights.append(f"Context from {d['source']}: " + d["content"].split("\n", 1)[-1][:280].replace("**", "").strip() + "…")
             break
     if intent == "hybrid" and docs and not state.get("alerts"):
-        insights.append(f"Company context ({docs[0]['source']}): " + docs[0]["content"].split("\n", 1)[-1][:280]
+        insights.append(f"Company context ({docs[0]['source']}): " + docs[0]["content"].split("\n", 1)[-1][:280].replace("**", "")
                         .strip() + "…")
     follow = ["Break this down by region", "Show the monthly trend for the last 12 months",
               "What should we do about the biggest anomaly?"]
