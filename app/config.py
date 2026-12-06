@@ -34,6 +34,7 @@ class Settings(BaseSettings):
 
     # Optional shared secret for write endpoints (document upload). Empty = open.
     api_key: str | None = None
+    ask_rate_limit_per_minute: int = 20
     cors_origins: str = "*"
     seed_on_startup: bool = True
 

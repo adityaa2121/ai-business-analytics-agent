@@ -68,6 +68,21 @@ class Cache:
         except Exception:
             return False
 
+    def hit_rate_limit(self, key: str, limit: int, window_s: int = 60) -> bool:
+        """Fixed-window counter. Returns True when the caller is over the limit."""
+        k = f"bi:rl:{key}:{int(time.time() // window_s)}"
+        try:
+            if isinstance(self.client, _MemoryStore):
+                n = int(self.client.get(k) or 0) + 1
+                self.client.set(k, str(n), ex=window_s)
+            else:
+                n = self.client.incr(k)
+                if n == 1:
+                    self.client.expire(k, window_s)
+        except Exception:
+            return False
+        return n > limit
+
     # ---- answer cache ---------------------------------------------------------
     @staticmethod
     def question_key(question: str, context: str = "") -> str:
